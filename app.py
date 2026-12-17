@@ -132,6 +132,13 @@ def init_db():
     db.commit()
     db.close()
 
+
+# Initialize the database when the application starts.
+# This is important because production servers such as Gunicorn import app.py
+# instead of running it as the main script.
+init_db()
+
+
 def login_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -674,5 +681,4 @@ def settings():
     return render_template("settings.html", user=user)
 
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+    app.run(debug=False)
