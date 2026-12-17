@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}{{ member.name }} · VALIDO{% endblock %}{% block breadcrumb %}Member profile{% endblock %}
+{% block content %}<div class="page-heading"><div><span class="eyebrow purple">MEMBER PROFILE</span><h1>{{ member.name }}</h1><p class="muted">{{ member.specialty or 'Creative team member' }} · Joined {{ member.created_at[:10] }}</p></div></div>
+<div class="profile-summary"><div class="profile-identity"><div class="avatar xl">{{ member.name[:1]|upper }}</div><div><h2>{{ member.name }}</h2><p>{{ member.email }}</p></div></div><div class="profile-stat"><small>Average score</small><strong>{{ score|pts }}<span>/{{ max_score|pts }}</span></strong></div><div class="profile-stat"><small>Team rank</small><strong>#{{ rank }}</strong></div><div class="profile-stat"><small>Evaluated projects</small><strong>{{ evaluations|length }}</strong></div></div>
+<div class="application-detail-grid member-details">
+<div class="panel"><div class="panel-heading"><div><h3>Member details</h3><p class="muted">Contact information and background.</p></div></div>
+<div class="detail-list">
+<div><small>Email</small><strong>{{ member.email }}</strong></div>
+<div><small>Phone</small><strong>{{ member.phone or '—' }}</strong></div>
+<div><small>Location</small><strong>{{ member.location or '—' }}</strong></div>
+<div><small>Specialty</small><strong>{{ member.specialty or '—' }}</strong></div>
+<div class="detail-wide"><small>Portfolio / social link</small><strong>{% if member.portfolio %}{% if member.portfolio.startswith(('http://','https://')) %}<a class="text-link" href="{{ member.portfolio }}" target="_blank" rel="noopener noreferrer">{{ member.portfolio }}</a>{% else %}{{ member.portfolio }}{% endif %}{% else %}—{% endif %}</strong></div>
+</div>
+<div class="detail-notes"><small>Experience</small><p>{{ member.experience or '—' }}</p></div>
+<div class="detail-notes"><small>Skills</small><p>{{ member.skills or '—' }}</p></div></div>
+<div class="panel"><div class="panel-heading"><div><h3>Equipment</h3><p class="muted">Tools this member can bring to a project.</p></div></div>
+{% if member_equipment %}<div class="equipment-tags">{% for item in member_equipment %}<span>{{ item }}</span>{% endfor %}</div>{% else %}<p class="muted">No equipment listed.</p>{% endif %}
+{% if member.equipment_notes %}<div class="detail-notes"><small>Equipment notes</small><p>{{ member.equipment_notes }}</p></div>{% endif %}
+{% if member_photos %}<div class="detail-notes"><small>Photos</small><div class="equipment-gallery">{% for photo in member_photos %}<a href="{{ url_for('static', filename='uploads/equipment/' ~ photo) }}" target="_blank"><img src="{{ url_for('static', filename='uploads/equipment/' ~ photo) }}" alt="Equipment photo"></a>{% endfor %}</div></div>{% endif %}
+</div></div>
+<div class="panel table-panel" style="margin-top:16px"><div class="panel-heading"><div><h3>Performance history</h3><p class="muted">Scores and feedback from each project.</p></div></div><div class="table-scroll"><table><thead><tr><th>Project</th><th>Quality</th><th>Participation</th><th>Creativity</th><th>Commitment</th><th>Teamwork</th><th>Total</th></tr></thead><tbody>{% for e in evaluations %}<tr><td><strong>{{ e.project_title }}</strong><small class="table-sub">{{ e.created_at[:10] }}</small></td><td>{{ e.quality|pts }}/{{ score_limits.quality|pts }}</td><td>{{ e.participation|pts }}/{{ score_limits.participation|pts }}</td><td>{{ e.creativity|pts }}/{{ score_limits.creativity|pts }}</td><td>{{ e.commitment|pts }}/{{ score_limits.commitment|pts }}</td><td>{{ e.teamwork|pts }}/{{ score_limits.teamwork|pts }}</td><td><span class="score-chip">{{ (e.quality+e.participation+e.creativity+e.commitment+e.teamwork)|pts }}</span></td></tr>{% if e.feedback %}<tr class="feedback-row"><td colspan="7"><strong>Feedback:</strong> {{ e.feedback }}</td></tr>{% endif %}{% else %}<tr><td colspan="7" class="empty">No evaluations recorded yet.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Review {{ application.name }} · VALIDO{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('applications') }}">Applications</a> / Review{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow purple">APPLICATION REVIEW</span><h1>{{ application.name }}</h1><p class="muted">Submitted {{ application.created_at[:16].replace('T',' at ') }}</p></div><span class="application-status {{ application.status }}">{{ application.status|capitalize }}</span></div>
+<div class="application-detail-grid">
+  <section class="panel"><div class="panel-heading"><div><h3>Personal information</h3><p class="muted">Applicant contact and background</p></div></div>
+    <div class="detail-list">
+      <div><small>Email</small><strong>{{ application.email }}</strong></div><div><small>Phone</small><strong>{{ application.phone or 'Not provided' }}</strong></div>
+      <div><small>Location</small><strong>{{ application.location or 'Not provided' }}</strong></div><div><small>Specialty</small><strong>{{ application.specialty or 'Not provided' }}</strong></div>
+      <div class="detail-wide"><small>Experience</small><p>{{ application.experience or 'Not provided' }}</p></div>
+      <div class="detail-wide"><small>Skills</small><p>{{ application.skills or 'Not provided' }}</p></div>
+    </div>
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h3>Equipment inventory</h3><p class="muted">Tools the applicant owns or can access</p></div></div>
+    {% if equipment %}<div class="equipment-tags">{% for item in equipment %}<span>{{ item }}</span>{% endfor %}</div>{% else %}<p class="muted">No equipment categories selected.</p>{% endif %}
+    <div class="detail-notes"><small>Additional details</small><p>{{ application.equipment_notes or 'No additional details provided.' }}</p></div>
+  </section>
+  <section class="panel detail-wide"><div class="panel-heading"><div><h3>Equipment photos</h3><p class="muted">Photos uploaded by the applicant</p></div><span class="pill">{{ photos|length }} photo(s)</span></div>
+    {% if photos %}<div class="equipment-gallery">{% for photo in photos %}<a href="{{ url_for('static', filename='uploads/equipment/' ~ photo) }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='uploads/equipment/' ~ photo) }}" alt="Equipment photo {{ loop.index }}"></a>{% endfor %}</div>{% else %}<p class="empty">No equipment photos were uploaded.</p>{% endif %}
+  </section>
+</div>
+{% if application.status == 'pending' %}
+<div class="panel decision-panel"><div><h3>Admin decision</h3><p class="muted">Accepting creates the member account and enables sign-in. Rejecting keeps the application on record but does not create an account.</p></div>
+  <div class="decision-actions"><form method="post" action="{{ url_for('decide_application', application_id=application.id) }}" onsubmit="return confirmAction('Accept this applicant and activate their account?')"><input type="hidden" name="decision" value="accept"><button class="btn primary" type="submit">✓ Accept application</button></form>
+  <form method="post" action="{{ url_for('decide_application', application_id=application.id) }}" onsubmit="return confirmAction('Reject this application?')"><input type="hidden" name="decision" value="reject"><button class="btn danger" type="submit">✕ Reject application</button></form></div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,275 @@
+/* =========================================================
+   VALIDO — Dynamic layer
+   Animated pastel gradient, glass surfaces, page transitions
+   and micro-interactions. Loaded AFTER style.css.
+   ========================================================= */
+
+:root{
+  /* Brand gradient palette: soft rose > lavender > mist > sky > cornflower */
+  --c1:#F7C4DA; --c2:#E6D3FB; --c3:#DAE5FF;
+  --c4:#B9D6FF; --c5:#8FBFFB; --c6:#7E9CF3;
+
+  /* Accent tuned to sit well on the pastel palette (AA contrast with white) */
+  --purple:#5f6fe6;
+  --purple-dark:#4f5fd2;
+  --accent-pink:#e0558f;
+  --muted:#6d6f86;
+  --line:rgba(120,130,190,.16);
+
+  --glass:rgba(255,255,255,.74);
+  --glass-strong:rgba(255,255,255,.86);
+  --glass-border:rgba(255,255,255,.75);
+  --glass-shadow:0 10px 34px rgba(70,80,150,.09);
+
+  --ease-spring:cubic-bezier(.34,1.4,.5,1);
+}
+
+/* ---------- 1. Animated gradient background ---------- */
+html{background:#DAE5FF}
+body{background:transparent}
+
+.bg-canvas{
+  position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+  background:linear-gradient(130deg,
+    var(--c1) 0%, var(--c2) 20%, var(--c3) 40%,
+    var(--c4) 60%, var(--c5) 80%, var(--c6) 100%);
+  background-size:300% 300%;
+  animation:bg-shift 32s ease-in-out infinite alternate;
+  animation-delay:calc(var(--bg-t,0) * -1s);
+}
+/* gentle vignette + top light give the surface depth */
+.bg-canvas::after{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(130% 100% at 50% 120%, rgba(70,84,170,.16), transparent 60%);
+}
+@keyframes bg-shift{
+  0%  {background-position:0% 15%}
+  50% {background-position:100% 55%}
+  100%{background-position:35% 100%}
+}
+
+/* Soft drifting light blobs add depth on top of the gradient */
+.bg-orb{
+  position:absolute; border-radius:50%;
+  filter:blur(80px); opacity:.6; will-change:transform;
+  animation:orb-drift 34s ease-in-out infinite alternate;
+  animation-delay:calc(var(--bg-t,0) * -1s);
+}
+.bg-orb.o1{width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle,var(--c1),transparent 65%)}
+.bg-orb.o2{width:40vmax;height:40vmax;right:-12vmax;top:18%;background:radial-gradient(circle,var(--c5),transparent 65%);animation-duration:41s;animation-direction:alternate-reverse}
+.bg-orb.o3{width:36vmax;height:36vmax;left:22%;bottom:-18vmax;background:radial-gradient(circle,var(--c3),transparent 65%);animation-duration:47s}
+.bg-orb.o5{width:32vmax;height:32vmax;left:-8vmax;bottom:6%;background:radial-gradient(circle,var(--c6),transparent 65%);opacity:.4;animation-duration:44s}
+.bg-orb.o4{width:28vmax;height:28vmax;right:26%;top:-10vmax;background:radial-gradient(circle,var(--c2),transparent 65%);animation-duration:38s;animation-direction:alternate-reverse}
+@keyframes orb-drift{
+  0%  {transform:translate3d(0,0,0) scale(1)}
+  50% {transform:translate3d(7vmax,5vmax,0) scale(1.12)}
+  100%{transform:translate3d(-5vmax,9vmax,0) scale(.94)}
+}
+
+/* ---------- 2. Glass surfaces over the gradient ---------- */
+.main-area{background:transparent !important}
+.main-area::before{display:none}
+
+.sidebar{
+  background:rgba(255,255,255,.58);
+  backdrop-filter:blur(22px) saturate(1.3);
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);
+  border-right:1px solid var(--glass-border);
+}
+.topbar{
+  background:rgba(255,255,255,.52);
+  backdrop-filter:blur(20px) saturate(1.3);
+  -webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border-bottom:1px solid var(--glass-border);
+  transition:box-shadow .3s ease, background .3s ease;
+}
+.topbar.is-scrolled{background:rgba(255,255,255,.78);box-shadow:0 8px 28px rgba(70,80,150,.10)}
+
+.stat-card,.panel,.project-card,.podium-card,.profile-summary{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+}
+.podium-card.place-1{
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,224,236,.7));
+  border-color:rgba(255,175,202,.7);
+}
+th{background:rgba(255,255,255,.55)}
+.feedback-row td{background:rgba(255,255,255,.5)}
+.alert{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+/* ---------- 3. Brand accents ---------- */
+.brand-mark{background:linear-gradient(135deg,#ff8fb8 0%,#7f8cf2 60%,#5f9ff0 100%);box-shadow:0 8px 20px rgba(110,120,230,.32)}
+.nav-link:hover,.nav-link.active{background:transparent;color:var(--purple)}
+.nav-link.active::before{display:none} /* replaced by the sliding glider */
+.pill,.category-tag,.score-chip,.rank-badge,.equipment-tags span{background:rgba(95,111,230,.10);color:#4a58c4}
+.avatar{background:linear-gradient(135deg,#ffe1ec,#dce6ff);color:#4a58c4}
+.text-link,.purple,.register-prompt a{color:var(--purple)}
+.activity-icon{background:rgba(95,111,230,.10);color:#4a58c4}
+.total-preview{background:linear-gradient(100deg,rgba(255,200,220,.45),rgba(162,210,255,.45));color:#3f4cb0}
+.total-preview span{color:#6c77c9}
+
+.btn.primary{
+  background:linear-gradient(120deg,#ff8fb8 0%,#7f8cf2 48%,#5f9ff0 100%);
+  background-size:180% 180%;
+  box-shadow:0 8px 20px rgba(110,120,230,.28);
+  color:#fff;
+}
+.btn.primary:hover{background-position:100% 0;box-shadow:0 14px 28px rgba(110,120,230,.36)}
+.btn.outline{background:rgba(255,255,255,.7);border:1px solid var(--glass-border)}
+/* light sweep across primary buttons on hover */
+.btn.primary::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);
+  transform:translateX(-120%);
+}
+.btn.primary:hover::after{transform:translateX(120%);transition:transform .7s var(--ease-out)}
+.btn .ripple{
+  position:absolute; border-radius:50%; pointer-events:none;
+  background:rgba(255,255,255,.55); transform:scale(0);
+  animation:ripple .6s ease-out forwards;
+}
+.btn.outline .ripple,.btn.danger .ripple{background:rgba(95,111,230,.22)}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+
+/* ---------- 4. Sliding navigation glider ---------- */
+nav{position:relative}
+.nav-glider{
+  position:absolute; left:0; right:0; top:0; height:44px; border-radius:10px;
+  background:linear-gradient(105deg,rgba(255,175,202,.40),rgba(162,210,255,.50));
+  box-shadow:0 6px 16px rgba(110,120,230,.14), inset 0 0 0 1px rgba(255,255,255,.6);
+  transform:translateY(var(--gy,0px)); height:var(--gh,44px); opacity:var(--go,0);
+  transition:transform .38s var(--ease-spring), height .3s var(--ease-out), opacity .25s ease;
+  pointer-events:none; z-index:0;
+}
+.nav-glider.no-anim{transition:none}
+.nav-link{z-index:1}
+.nav-link.active{font-weight:700}
+
+/* ---------- 5. Pointer spotlight on cards ---------- */
+@media (hover:hover){
+  .stat-card,.project-card,.podium-card{position:relative;overflow:hidden}
+  .stat-card::after,.project-card::after,.podium-card::after{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
+    background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.85),transparent 65%);
+    transition:opacity .35s ease;
+  }
+  .stat-card:hover::after,.project-card:hover::after,.podium-card:hover::after{opacity:.9}
+  .stat-card:hover,.project-card:hover,.podium-card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(255,255,255,.95);
+    box-shadow:0 22px 44px rgba(80,90,170,.16);
+  }
+}
+.stat-card>strong,.podium-card>strong,.profile-stat strong{font-variant-numeric:tabular-nums}
+
+/* ---------- 6. Page transitions ---------- */
+/* Cross-document View Transitions (Chromium) */
+@view-transition{navigation:auto}
+.sidebar{view-transition-name:sidebar}
+.topbar{view-transition-name:topbar}
+.bg-canvas{view-transition-name:bg}
+::view-transition-group(sidebar),::view-transition-group(topbar),::view-transition-group(bg){animation-duration:0s}
+::view-transition-old(sidebar),::view-transition-old(topbar),::view-transition-old(bg){display:none}
+::view-transition-new(sidebar),::view-transition-new(topbar),::view-transition-new(bg){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){animation:vt-out .22s ease-in both}
+::view-transition-new(root){animation:vt-in .42s var(--ease-out) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-8px) scale(.995)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px) scale(.995)}}
+
+/* Fallback for browsers without View Transitions */
+.page-content{animation:valo-page-in .55s var(--ease-out) both}
+.vt .page-content{animation:none}
+body.page-leaving .page-content,
+body.page-leaving .login-wrap{opacity:0;transform:translateY(-8px);transition:opacity .22s ease-in,transform .22s ease-in}
+
+/* ---------- 7. Staggered content entrance ---------- */
+.reveal-on-scroll{transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
+.podium>.reveal-on-scroll{transform:translateY(42px) scale(.95);transition:opacity .7s ease,transform .8s var(--ease-spring)}
+.podium>.reveal-on-scroll.is-visible{transform:none}
+tbody tr{animation:row-in .5s var(--ease-out) both}
+tbody tr:nth-child(1){animation-delay:.05s}tbody tr:nth-child(2){animation-delay:.10s}
+tbody tr:nth-child(3){animation-delay:.15s}tbody tr:nth-child(4){animation-delay:.20s}
+tbody tr:nth-child(5){animation-delay:.25s}tbody tr:nth-child(6){animation-delay:.30s}
+tbody tr:nth-child(7){animation-delay:.35s}tbody tr:nth-child(8){animation-delay:.40s}
+tbody tr:nth-child(n+9){animation-delay:.45s}
+@keyframes row-in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+tbody tr:hover{background:rgba(255,200,220,.22)}
+
+.mini-rank,.activity-row{transition:transform .25s var(--ease-out),background .25s}
+.mini-rank:hover,.activity-row:hover{transform:translateX(4px)}
+
+/* Online status pulse */
+.online-dot{position:relative}
+.online-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
+
+/* Alerts leave gracefully */
+.alert.is-leaving{opacity:0;transform:translateY(-8px);transition:opacity .35s ease,transform .35s ease}
+
+/* ---------- 8. Login & registration ---------- */
+.login-wrap{background:transparent;padding:22px;gap:22px}
+.login-art{background:transparent;animation:none;color:var(--ink);padding:36px 5%;border-radius:28px}
+.login-art::before{border-color:rgba(255,255,255,.75);width:360px;height:360px}
+.login-art::after{border-color:rgba(255,255,255,.55);box-shadow:0 0 0 45px rgba(255,255,255,.18),0 0 0 90px rgba(255,255,255,.10)}
+.light-brand,.light-brand .brand-light{color:var(--ink)}
+.art-copy .eyebrow{color:#4a58c4}
+.art-copy h1{color:#25243a}
+.art-copy h1 em{
+  background:linear-gradient(90deg,var(--accent-pink),#5f6fe6 55%,#3d8ff0);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  background-size:200% 100%;animation:text-flow 6s ease-in-out infinite alternate;
+}
+@keyframes text-flow{to{background-position:100% 0}}
+.art-copy p{color:#4b4c68}
+.art-footer{color:#5d5f7d}
+.login-panel{
+  position:relative;
+  background:var(--glass-strong);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--glass-border);border-radius:28px;
+  box-shadow:0 24px 60px rgba(80,90,170,.16);
+}
+.login-form>*{animation:valo-page-in .7s var(--ease-out) both}
+.login-form>*:nth-child(2){animation-delay:.06s}.login-form>*:nth-child(3){animation-delay:.12s}
+.login-form>*:nth-child(4){animation-delay:.18s}.login-form>*:nth-child(5){animation-delay:.24s}
+.login-form>*:nth-child(6){animation-delay:.30s}.login-form>*:nth-child(7){animation-delay:.36s}
+.login-form{animation:none}
+.login-note{background:rgba(222,227,255,.55)}
+.art-copy>*{animation:valo-page-in .8s var(--ease-out) both}
+.art-copy>*:nth-child(2){animation-delay:.12s}.art-copy>*:nth-child(3){animation-delay:.24s}
+
+/* ---------- 9. Inputs, focus & scrollbars ---------- */
+:focus-visible{outline:2px solid #5f6fe6;outline-offset:2px;border-radius:6px}
+input:focus,select:focus,textarea:focus{outline:none}
+.form-panel input,.form-panel select,.form-panel textarea,.form-stack input,.settings-form input,
+.application-form input:not([type=checkbox]):not([type=file]),.application-form textarea,.member-add-form textarea,
+.score-input-grid input,.feedback-label textarea{background:rgba(255,255,255,.85);border-color:rgba(120,130,190,.22)}
+input:focus,select:focus,textarea:focus{border-color:#7f8cf2 !important;box-shadow:0 0 0 4px rgba(127,140,242,.16) !important;background:#fff !important}
+.equipment-option,.check-option{background:rgba(255,255,255,.6)}
+.equipment-option:has(input:checked),.check-option:has(input:checked){border-color:#7f8cf2;background:rgba(222,227,255,.7)}
+.total-preview strong{display:inline-block;transition:transform .25s var(--ease-spring)}
+.total-preview strong.bump{transform:scale(1.12)}
+
+html{scrollbar-width:thin;scrollbar-color:rgba(95,111,230,.35) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(95,111,230,.3);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:rgba(95,111,230,.5)}
+
+/* ---------- 10. Responsive & accessibility ---------- */
+@media(max-width:760px){
+  .login-wrap{padding:12px}
+  .login-panel{border-radius:22px;min-height:calc(100vh - 24px)}
+  .bg-orb{filter:blur(48px)}
+  .sidebar{background:rgba(255,255,255,.9)}
+}
+@media (prefers-reduced-motion:reduce){
+  .bg-canvas,.bg-orb,.art-copy h1 em,.online-dot::after{animation:none !important}
+  .btn.primary::after,.btn .ripple{display:none}
+  tbody tr,.login-form>*,.art-copy>*{animation:none !important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}
+}

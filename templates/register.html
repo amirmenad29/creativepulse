@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Join VALIDO · Member application{% endblock %}
+{% block auth_content %}
+<div class="login-wrap register-wrap">
+  <div class="login-art">
+    <a class="brand light-brand" href="{{ url_for('login') }}"><span class="brand-mark">✦</span><span>VALIDO</span></a>
+    <div class="art-copy"><span class="eyebrow">JOIN THE CREATIVE TEAM</span><h1>Show us what<br>you can <em>create.</em></h1><p>Tell us about yourself, your creative skills and the equipment you can bring to a project.</p></div>
+    <div class="art-footer">Your application will be reviewed by a VALIDO admin.</div>
+  </div>
+  <div class="login-panel register-panel">
+    <div class="login-form register-form">
+      <div class="mobile-brand brand"><span class="brand-mark">✦</span><span>VALIDO</span></div>
+      <span class="eyebrow purple">MEMBER APPLICATION</span><h2>Create your account</h2><p class="muted">Complete the form below. Your account becomes active only after admin approval.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+      <form method="post" enctype="multipart/form-data" class="form-stack application-form">
+        <h3>Personal information</h3>
+        <div class="form-grid">
+          <label>Full name *<input name="name" required maxlength="100" autocomplete="name"></label>
+          <label>Email address *<input type="email" name="email" required autocomplete="email"></label>
+          <label>Password *<input type="password" name="password" minlength="8" required autocomplete="new-password"><small>At least 8 characters</small></label>
+          <label>Phone number<input name="phone" maxlength="40" autocomplete="tel"></label>
+          <label>City / Location<input name="location" maxlength="100"></label>
+          <label>Main specialty<input name="specialty" placeholder="e.g. Photographer, Videographer"></label>
+          <label class="span-2">Experience<textarea name="experience" rows="3" placeholder="Tell us about your experience or previous projects..."></textarea></label>
+          <label class="span-2">Skills<textarea name="skills" rows="3" placeholder="e.g. Portrait photography, editing, lighting, social media..."></textarea></label>
+        </div>
+        <h3>Equipment you can use</h3>
+        <p class="muted">Select all the tools you own or can regularly access.</p>
+        <div class="equipment-options">
+          {% for item in ['Camera','Camera lenses','Smartphone','Microphone','Wireless microphone','Tripod / Gimbal','Lighting / Softbox','Drone','Laptop / Editing PC','Audio recorder','Memory cards / Storage','Other equipment'] %}
+          <label class="equipment-option"><input type="checkbox" name="equipment" value="{{ item }}"><span>{{ item }}</span></label>
+          {% endfor %}
+        </div>
+        <label>Other equipment details<textarea name="equipment_notes" rows="3" placeholder="Brand, model, quantity, condition, or anything else the admin should know..."></textarea></label>
+        <label>Photos of your equipment <input type="file" name="equipment_photos" accept="image/png,image/jpeg,image/webp" multiple><small>Optional · JPG, PNG or WEBP · up to 6 photos, 32 MB total</small></label>
+        <div class="form-actions"><a class="btn outline" href="{{ url_for('login') }}">Back to sign in</a><button class="btn primary" type="submit">Submit application <span>→</span></button></div>
+      </form>
+    </div>
+    <div class="copyright">© 2026 VALIDO · Built for creative teams</div>
+  </div>
+</div>
+{% endblock %}

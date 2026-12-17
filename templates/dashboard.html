@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · VALIDO{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow purple">{% if is_admin %}TEAM OVERVIEW{% else %}YOUR WORKSPACE{% endif %}</span><h1>{% if is_admin %}Dashboard overview{% else %}Your performance{% endif %}</h1><p class="muted">{% if is_admin %}Here's what's happening across your creative team.{% else %}A snapshot of your contributions and progress.{% endif %}</p></div>
+{% if is_admin %}<a class="btn primary" href="{{ url_for('add_project') }}">＋ New project</a>{% else %}<a class="btn outline" href="{{ url_for('leaderboard') }}">View leaderboard →</a>{% endif %}</div>
+<div class="stats-grid">
+  {% if is_admin %}<div class="stat-card"><div class="stat-top"><span>Team members</span><span class="stat-icon violet">♧</span></div><strong>{{ members }}</strong><small>Active creative talent</small></div>{% endif %}
+  <div class="stat-card"><div class="stat-top"><span>{% if is_admin %}Active projects{% else %}Your active projects{% endif %}</span><span class="stat-icon blue">▣</span></div><strong>{{ active_projects }}</strong><small>Currently in progress</small></div>
+  <div class="stat-card"><div class="stat-top"><span>{% if is_admin %}Average team score{% else %}Your average score{% endif %}</span><span class="stat-icon orange">✧</span></div><strong>{{ avg_score|pts }}<small class="unit">/{{ max_score|pts }}</small></strong><small>{% if is_admin %}Across all evaluations{% else %}Across your evaluated projects{% endif %}</small></div>
+  <div class="stat-card"><div class="stat-top"><span>{% if is_admin %}Total projects{% else %}Projects joined{% endif %}</span><span class="stat-icon green">◷</span></div><strong>{{ project_count }}</strong><small>Project activity</small></div>
+</div>
+<div class="dashboard-grid">
+  <div class="panel chart-panel"><div class="panel-heading"><div><h3>Performance snapshot</h3><p class="muted">Scores by evaluation category</p></div><span class="pill">Max per category</span></div>
+    <div class="chart-holder"><canvas id="performanceChart"></canvas></div>
+  </div>
+  <div class="panel"><div class="panel-heading"><div><h3>Leaderboard</h3><p class="muted">Top team performers</p></div><a class="text-link" href="{{ url_for('leaderboard') }}">See all</a></div>
+    <div class="mini-rank-list">{% for person in leaderboard %}<div class="mini-rank"><span class="rank-num">{{ loop.index }}</span><div class="avatar">{{ person.name[:1]|upper }}</div><div class="rank-info"><strong>{{ person.name }}</strong><small>{{ person.specialty or 'Creative team' }}</small></div><strong class="score">{{ (person.score or 0)|pts }}<small> pts</small></strong></div>{% else %}<p class="empty">No evaluations yet.</p>{% endfor %}</div>
+  </div>
+  <div class="panel recent-panel"><div class="panel-heading"><div><h3>Recent evaluations</h3><p class="muted">{% if is_admin %}Latest team feedback{% else %}Your latest project feedback{% endif %}</p></div>{% if is_admin %}<a class="text-link" href="{{ url_for('evaluations') }}">View all</a>{% endif %}</div>
+    {% for item in recent %}<div class="activity-row"><div class="activity-icon">✦</div><div class="activity-info"><strong>{% if is_admin %}{{ item.member_name }}{% else %}{{ item.project_title }}{% endif %}</strong><small>{% if is_admin %}{{ item.project_title }} · {% endif %}{{ item.created_at[:10] }}</small></div><span class="activity-score">{{ (item.quality + item.participation + item.creativity + item.commitment + item.teamwork)|pts }}/{{ max_score|pts }}</span></div>{% else %}<div class="empty-state">No evaluations yet. Project scores will appear here.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const ctx = document.getElementById('performanceChart');
+new Chart(ctx, {type:'bar',data:{labels:['Quality','Participation','Creativity','Commitment','Teamwork'],datasets:[{label:'Points',data:{{ category_avgs|tojson }},backgroundColor:['#8172ed','#6f9fe8','#e8aa62','#58b99b','#a68adf'],borderRadius:7,borderSkipped:false,barThickness:25}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:{{ score_limits.quality }},grid:{color:'#f0eff5'},ticks:{color:'#8b8da0'}},x:{grid:{display:false},ticks:{color:'#77798d'}}}}});
+</script>
+{% endblock %}

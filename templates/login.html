@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign in · VALIDO{% endblock %}
+{% block auth_content %}
+<div class="login-wrap">
+  <div class="login-art">
+    <a class="brand light-brand" href="#"><span class="brand-mark">✦</span><span>VALIDO</span></a>
+    <div class="art-copy"><span class="eyebrow">CREATIVE TEAMS, BETTER TOGETHER</span><h1>Make every<br>creative contribution<br><em>count.</em></h1><p>One place to celebrate great work, measure progress and help your team grow.</p></div>
+    <div class="art-footer">A clearer view of your team's creative journey.</div>
+  </div>
+  <div class="login-panel">
+    <div class="login-form">
+      <div class="mobile-brand brand"><span class="brand-mark">✦</span><span>VALIDO</span></div>
+      <span class="eyebrow purple">WELCOME BACK</span><h2>Sign in to your workspace</h2><p class="muted">Enter your details to access your account.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+      <form method="post" class="form-stack">
+        <label>Email address<input type="email" name="email" placeholder="you@example.com" required autocomplete="username"></label>
+        <label>Password<input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password"></label>
+        <button class="btn primary full" type="submit">Sign in <span>→</span></button>
+      </form>
+      <p class="register-prompt">New to the team? <a href="{{ url_for('register') }}">Create a member account</a></p>
+      <div class="login-note">Demo admin: <strong>admin@creativepulse.local</strong><br>Password: <strong>Admin123!</strong></div>
+    </div>
+    <div class="copyright">© 2026 VALIDO · Built for creative teams</div>
+  </div>
+</div>
+{% endblock %}

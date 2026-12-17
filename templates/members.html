@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Team members · VALIDO{% endblock %}{% block breadcrumb %}Team members{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow purple">YOUR PEOPLE</span><h1>Team members</h1><p class="muted">Manage your creative team and keep track of their performance.</p></div></div>
+<div class="panel form-panel"><div class="panel-heading"><div><h3>Add a team member</h3><p class="muted">Create a login and record the member's details.</p></div></div>
+<form method="post" action="{{ url_for('add_member') }}" enctype="multipart/form-data" class="form-stack application-form member-add-form">
+<h3>Account</h3>
+<div class="form-grid">
+<label>Full name *<input name="name" placeholder="e.g. Alex Morgan" maxlength="100" required></label>
+<label>Email *<input type="email" name="email" placeholder="alex@example.com" required></label>
+<label>Temporary password *<input type="password" name="password" minlength="8" placeholder="At least 8 characters" required autocomplete="new-password"></label>
+<label>Main specialty<input name="specialty" placeholder="Photographer, editor..."></label>
+</div>
+<h3>Contact &amp; background</h3>
+<div class="form-grid">
+<label>Phone number<input name="phone" maxlength="40" autocomplete="off"></label>
+<label>City / Location<input name="location" maxlength="100"></label>
+<label class="span-2">Portfolio / social link<input name="portfolio" maxlength="200" placeholder="https://instagram.com/... or website"></label>
+<label class="span-2">Experience<textarea name="experience" rows="3" placeholder="Previous projects, years of experience, clients..."></textarea></label>
+<label class="span-2">Skills<textarea name="skills" rows="3" placeholder="e.g. Portrait photography, editing, lighting, social media..."></textarea></label>
+</div>
+<h3>Equipment</h3>
+<div class="equipment-options">{% for item in equipment_options %}<label class="equipment-option"><input type="checkbox" name="equipment" value="{{ item }}"><span>{{ item }}</span></label>{% endfor %}</div>
+<label>Other equipment details<textarea name="equipment_notes" rows="2" placeholder="Brand, model, quantity, condition..."></textarea></label>
+<label>Photos of equipment<input type="file" name="equipment_photos" accept="image/png,image/jpeg,image/webp" multiple><small>Optional · JPG, PNG or WEBP · up to 6 photos</small></label>
+<div class="form-actions"><button class="btn primary" type="submit">＋ Add member</button></div>
+</form></div>
+<div class="panel table-panel"><div class="panel-heading"><div><h3>All members</h3><p class="muted">{{ members|length }} team members</p></div></div><div class="table-scroll"><table><thead><tr><th>Member</th><th>Specialty</th><th>Contact</th><th>Location</th><th>Evaluations</th><th>Average score</th><th>Profile</th></tr></thead><tbody>
+{% for m in members %}<tr><td><div class="table-person"><div class="avatar">{{ m.name[:1]|upper }}</div><div><strong>{{ m.name }}</strong><small class="table-sub">{{ m.email }}</small></div></div></td><td>{{ m.specialty or '—' }}</td><td>{{ m.phone or '—' }}</td><td>{{ m.location or '—' }}</td><td>{{ m.evaluations_count }}</td><td><span class="score-chip">{{ (m.score or 0)|pts }} / {{ max_score|pts }}</span></td><td><a class="text-link" href="{{ url_for('member_profile',user_id=m.id) }}">View profile →</a></td></tr>{% else %}<tr><td colspan="7" class="empty">No members yet. Add your first team member above.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}New evaluation · VALIDO{% endblock %}{% block breadcrumb %}New evaluation{% endblock %}
+{% block content %}<div class="page-heading"><div><span class="eyebrow purple">PROJECT REVIEW</span><h1>Evaluate a contribution</h1><p class="muted">Score the work fairly and leave constructive feedback.</p></div></div>
+<form method="post" class="panel form-panel"><div class="form-grid"><label>Project<select name="project_id" required><option value="">Select a project</option>{% for p in projects %}<option value="{{ p.id }}">{{ p.title }}</option>{% endfor %}</select></label><label>Team member<select name="user_id" required><option value="">Select a member</option>{% for m in members %}<option value="{{ m.id }}">{{ m.name }} — {{ m.specialty or 'Team member' }}</option>{% endfor %}</select></label></div>
+<div class="score-intro"><h3>Scoring criteria</h3><p class="muted">Enter a score within each criterion's maximum. Total possible: {{ max_score|pts }} points.</p></div>
+<div class="score-input-grid">
+<label>Quality of work <b>{{ score_limits.quality|pts }} pts max</b><input type="number" name="quality" min="0" max="{{ score_limits.quality }}" step="1" value="3200" required></label>
+<label>Participation <b>{{ score_limits.participation|pts }} pts max</b><input type="number" name="participation" min="0" max="{{ score_limits.participation }}" step="1" value="2000" required></label>
+<label>Creativity <b>{{ score_limits.creativity|pts }} pts max</b><input type="number" name="creativity" min="0" max="{{ score_limits.creativity }}" step="1" value="1200" required></label>
+<label>Commitment <b>{{ score_limits.commitment|pts }} pts max</b><input type="number" name="commitment" min="0" max="{{ score_limits.commitment }}" step="1" value="800" required></label>
+<label>Teamwork <b>{{ score_limits.teamwork|pts }} pts max</b><input type="number" name="teamwork" min="0" max="{{ score_limits.teamwork }}" step="1" value="800" required></label>
+</div><div class="total-preview">Total score <strong id="totalScore">8,000</strong><span>/ {{ max_score|pts }}</span></div>
+<label class="feedback-label">Feedback<textarea name="feedback" rows="4" placeholder="What went well? What could be improved?"></textarea></label>
+<div class="form-actions"><a class="btn outline" href="{{ url_for('evaluations') }}">Cancel</a><button class="btn primary" type="submit">Save evaluation →</button></div></form>{% endblock %}
+{% block scripts %}<script>
+const fields=[['quality',{{ score_limits.quality }}],['participation',{{ score_limits.participation }}],['creativity',{{ score_limits.creativity }}],['commitment',{{ score_limits.commitment }}],['teamwork',{{ score_limits.teamwork }}]];
+function updateTotal(){let total=0;fields.forEach(([name,max])=>{const el=document.querySelector(`[name="${name}"]`);let v=Number(el.value)||0;if(v>max){v=max;el.value=max}if(v<0){v=0;el.value=0}total+=v});document.getElementById('totalScore').textContent=total.toLocaleString('en-US')}
+fields.forEach(([name])=>document.querySelector(`[name="${name}"]`).addEventListener('input',updateTotal));updateTotal();
+</script>{% endblock %}

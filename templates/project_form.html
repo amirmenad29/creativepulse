@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set editing = is_edit|default(false) %}
+{% block title %}{% if editing %}Edit project{% else %}New project{% endif %} · VALIDO{% endblock %}
+{% block breadcrumb %}{% if editing %}Edit project{% else %}New project{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow purple">{% if editing %}UPDATE YOUR WORKSPACE{% else %}BUILD SOMETHING GREAT{% endif %}</span>
+    <h1>{% if editing %}Edit project{% else %}Create a project{% endif %}</h1>
+    <p class="muted">{% if editing %}Update project details and manage the assigned team.{% else %}Set up the project and choose who will contribute.{% endif %}</p>
+  </div>
+</div>
+<form method="post" class="panel form-panel form-grid">
+  <label class="span-2">Project title
+    <input name="title" placeholder="e.g. Summer brand campaign" value="{{ project.title if project else '' }}" required>
+  </label>
+  <label>Category
+    <select name="category">
+      {% for option in ['Photography','Videography','Social media content','Graphic design','Campaign','Other'] %}
+      <option value="{{ option }}" {% if project and project.category == option %}selected{% elif not project and option == 'Photography' %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      {% for option in ['Planning','In progress','Completed'] %}
+      <option value="{{ option }}" {% if project and project.status == option %}selected{% elif not project and option == 'In progress' %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Deadline
+    <input type="date" name="deadline" value="{{ project.deadline if project else '' }}">
+  </label>
+  <label class="span-2">Description
+    <textarea name="description" rows="3" placeholder="What is this project about?">{{ project.description if project else '' }}</textarea>
+  </label>
+  <div class="span-2">
+    <div class="label-title">Assign team members</div>
+    <div class="member-checks">
+      {% for m in team %}
+      <label class="check-option">
+        <input type="checkbox" name="members" value="{{ m.id }}" {% if m.id in (assigned_ids|default([])) %}checked{% endif %}>
+        <span><strong>{{ m.name }}</strong><small>{{ m.specialty or 'Creative team' }}</small></span>
+      </label>
+      {% else %}
+      <p class="muted">Add team members before creating a project.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="span-2 form-actions">
+    <a class="btn outline" href="{{ url_for('projects') }}">Cancel</a>
+    <button class="btn primary" type="submit">{% if editing %}Save changes →{% else %}Create project →{% endif %}</button>
+  </div>
+</form>
+{% endblock %}
